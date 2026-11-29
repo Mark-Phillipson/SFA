@@ -58,6 +58,11 @@
     .phone-card .phone { font-size: 4rem; line-height: 1.2; }
     .phone-card h3 { color: var(--green); margin: 10px 0; }
     .phone-card p { margin-bottom: 0; }
+    .screenshots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 28px 0 68px; }
+    .screenshot { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: 0 8px 26px #18372c08; }
+    .screenshot img { display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; border-radius: 10px; background: #f2f4f1; }
+    .screenshot figcaption { padding: 12px 4px 2px; color: var(--muted); font-size: .96rem; }
+    .screenshot figcaption strong { display: block; color: var(--green); font-size: 1.05rem; margin-bottom: 3px; }
     .closing { text-align: center; padding: 10px 0 20px; }
     .closing h2 { color: var(--green); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin: 0 0 14px; }
     .closing p { color: var(--muted); font-size: 1.1rem; }
@@ -70,7 +75,7 @@
       .app-tile { width: 190px; border-radius: 25px; padding: 18px; }
       .app-tile img { max-width: 140px; }
       .feature-grid { grid-template-columns: 1fr 1fr; }
-      .spotlight { grid-template-columns: 1fr; }
+      .spotlight { grid-template-columns: 1fr; }\n      .screenshots { grid-template-columns: 1fr; }
       .topbar-inner { padding: 10px 18px; }
     }
     @media (max-width: 480px) {
@@ -151,6 +156,29 @@
           <h3>Weather and cycling tools</h3>
           <p>Find weather information and shortcuts to useful cycling services, including route-planning and club community tools.</p>
         </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="screenshots-title">
+      <h2 class="section-heading" id="screenshots-title">A quick look inside</h2>
+      <p style="color:var(--muted);max-width:760px;margin:0 0 24px">Fairies Little Helper works across your devices. Here are a few views of the app, from checking the ride groups to browsing on desktop and mobile.</p>
+      <div class="screenshots">
+        <figure class="screenshot">
+          <img src="/screenshots/SFA_Desktop.png" alt="Fairies Little Helper displayed on a desktop computer" loading="lazy">
+          <figcaption><strong>On your desktop</strong>See the app on a larger screen when planning your next ride.</figcaption>
+        </figure>
+        <figure class="screenshot">
+          <img src="/screenshots/Android.png" alt="Fairies Little Helper displayed on an Android phone" loading="lazy">
+          <figcaption><strong>On Android</strong>Keep club information and ride details handy while you're out and about.</figcaption>
+        </figure>
+        <figure class="screenshot">
+          <img src="/screenshots/iPhone.png" alt="Fairies Little Helper displayed on an iPhone" loading="lazy">
+          <figcaption><strong>On iPhone</strong>Use the same club helper in your mobile browser.</figcaption>
+        </figure>
+        <figure class="screenshot">
+          <img src="/screenshots/ride_groups_table.png" alt="Fairies Little Helper ride group calendar selection table" loading="lazy">
+          <figcaption><strong>Choose your ride groups</strong>Pick the calendars you want to follow.</figcaption>
+        </figure>
       </div>
     </section>
 
