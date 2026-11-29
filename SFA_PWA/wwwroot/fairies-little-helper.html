@@ -61,6 +61,9 @@
     .screenshots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 28px 0 68px; }
     .screenshot { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: 0 8px 26px #18372c08; }
     .screenshot img { display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; border-radius: 10px; background: #f2f4f1; }
+    .screenshot-link { display: block; border-radius: 10px; cursor: zoom-in; }
+    .screenshot-link:focus-visible { outline: 3px solid var(--green-2); outline-offset: 4px; }
+    .screenshot-hint { display: block; margin-top: 5px; color: var(--muted); font-size: .85rem; }
     .screenshot figcaption { padding: 12px 4px 2px; color: var(--muted); font-size: .96rem; }
     .screenshot figcaption strong { display: block; color: var(--green); font-size: 1.05rem; margin-bottom: 3px; }
     .closing { text-align: center; padding: 10px 0 20px; }
@@ -164,8 +167,10 @@
       <p style="color:var(--muted);max-width:760px;margin:0 0 24px">Fairies Little Helper works across your devices. Here are a few views of the app, from checking the ride groups to browsing on desktop and mobile.</p>
       <div class="screenshots">
         <figure class="screenshot">
-          <img src="/screenshots/SFA_Desktop.png" alt="Fairies Little Helper displayed on a desktop computer" loading="lazy">
-          <figcaption><strong>On your desktop</strong>See the app on a larger screen when planning your next ride.</figcaption>
+          <a class="screenshot-link" href="/screenshots/SFA_Desktop.png" target="_blank" rel="noopener noreferrer" aria-label="Open the desktop screenshot in a new tab">
+            <img src="/screenshots/SFA_Desktop.png" alt="Fairies Little Helper displayed on a desktop computer" loading="lazy">
+          </a>
+          <figcaption><strong>On your desktop</strong>See the app on a larger screen when planning your next ride.<span class="screenshot-hint">Click the screenshot to view it full size in a new tab.</span></figcaption>
         </figure>
         <figure class="screenshot">
           <img src="/screenshots/Android.png" alt="Fairies Little Helper displayed on an Android phone" loading="lazy">
