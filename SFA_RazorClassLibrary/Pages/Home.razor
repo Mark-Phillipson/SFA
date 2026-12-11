@@ -436,7 +436,7 @@ earliestUkDate).OrderBy(ev => ev.Start).ToList();
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"https?://\S+", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
-            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"^(Location|Route|WhatsApp)\\s*:\\s*$", string.Empty,
+            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"^(Location|Route|WhatsApp)\s*:\s*$", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
             .Where(line => !string.IsNullOrWhiteSpace(line))
             .Where(line => !line.Equals(ev.Summary, StringComparison.OrdinalIgnoreCase))
