@@ -150,6 +150,7 @@
                             MeetingTime="@group.MeetingTime"
                             Speed="@group.Speed"
                             Distance="@group.Distance"
+                            WhatsAppUrl="@group.WhatsAppUrl"
                             Events="@(groupUpcomingEvents.ContainsKey(group.Name) ? groupUpcomingEvents[group.Name] : new List<SFA_RazorClassLibrary.Services.CalendarEvent>())"
                             IsSelected="@IsSelected(group.Name)" ShowCheckbox="true"
                             OnSelectionChanged="@(async (bool val) => await OnPreferenceChangedAndSave(group.Name, val))"
