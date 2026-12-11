@@ -41,7 +41,7 @@
   },
   {
     "name": "Inbetweeners",
-  "calendarUrl": "https://calendar.google.com/calendar/embed?src=nu7lremlpqm1rhgufqh052qm7o%40group.calendar.google.com&ctz=Europe%2FLondon",
+    "calendarUrl": "https://calendar.google.com/calendar/embed?src=nu7lremlpqm1rhgufqh052qm7o%40group.calendar.google.com&ctz=Europe%2FLondon",
     "infoUrl": "https://www.sanfairyanncc.co.uk/inbetweeners",
     "description": "Between intermediate and slower groups",
     "meetingPlace": "Marden",
@@ -51,7 +51,7 @@
   },
   {
     "name": "B+ Group",
-  "calendarUrl": "https://calendar.google.com/calendar/embed?src=2ti67dpordjct1r686ffiq64q0%40group.calendar.google.com&ctz=Europe%2FLondon",
+    "calendarUrl": "https://calendar.google.com/calendar/embed?src=2ti67dpordjct1r686ffiq64q0%40group.calendar.google.com&ctz=Europe%2FLondon",
     "infoUrl": "https://www.sanfairyanncc.co.uk/b-group",
     "description": "Faster B group",
     "meetingPlace": "Various",
@@ -61,7 +61,7 @@
   },
   {
     "name": "B Group",
-  "calendarUrl": "https://calendar.google.com/calendar/embed?src=qtb3pcno4ugvndi8svv6s7s8s4%40group.calendar.google.com&ctz=Europe%2FLondon",
+    "calendarUrl": "https://calendar.google.com/calendar/embed?src=qtb3pcno4ugvndi8svv6s7s8s4%40group.calendar.google.com&ctz=Europe%2FLondon",
     "infoUrl": "https://www.sanfairyanncc.co.uk/b-group-1",
     "description": "Intermediate pace",
     "meetingPlace": "Various",
@@ -81,33 +81,36 @@
   },
   {
     "name": "Midweekers (Multiple Groups)",
-  "calendarUrl": "https://calendar.google.com/calendar/embed?src=k6n6eeldcafjqir3k96htmf4n8%40group.calendar.google.com&ctz=Europe%2FLondon",
+    "calendarUrl": "https://calendar.google.com/calendar/embed?src=k6n6eeldcafjqir3k96htmf4n8%40group.calendar.google.com&ctz=Europe%2FLondon",
     "infoUrl": "https://www.sanfairyanncc.co.uk/midweekers",
     "description": "Midweek rides Wednesdays various meeting places",
     "meetingPlace": "Various",
     "meetingTime": "Wednesdays 10:00 AM",
     "speed": "11-16 mph",
-    "Distance": "30-45 miles"
+    "Distance": "30-45 miles",
+    "whatsAppUrl": "https://chat.whatsapp.com/LerHpzKPNmj5DfbIpJRsPA?mode=hqrt1"
   },
   {
     "name": "D+ Group",
-  "calendarUrl": "https://calendar.google.com/calendar/embed?src=fjlrpetcofkvdeb3765skvpa9c%40group.calendar.google.com&ctz=Europe%2FLondon",
+    "calendarUrl": "https://calendar.google.com/calendar/embed?src=fjlrpetcofkvdeb3765skvpa9c%40group.calendar.google.com&ctz=Europe%2FLondon",
     "infoUrl": "https://www.sanfairyanncc.co.uk/d-group",
     "description": "30-40 miles, 12-14 mph",
     "meetingPlace": "Various",
     "meetingTime": "Saturdays 10:00 AM",
     "speed": "12-14 mph",
-    "Distance": "30-40 miles"
+    "Distance": "30-40 miles",
+    "whatsAppUrl": "https://chat.whatsapp.com/JJfo5ei1RkNLRJo69jPo7y?mode=hqrt1"
   },
   {
     "name": "D Group",
-  "calendarUrl": "https://calendar.google.com/calendar/embed?src=5nodk1v0lsg3onc8tkh58f4rh0%40group.calendar.google.com&ctz=Europe%2FLondon",
+    "calendarUrl": "https://calendar.google.com/calendar/embed?src=5nodk1v0lsg3onc8tkh58f4rh0%40group.calendar.google.com&ctz=Europe%2FLondon",
     "infoUrl": "https://www.sanfairyanncc.co.uk/d-group-1",
     "description": "Social, steady pace",
     "meetingPlace": "Various",
     "meetingTime": "Saturdays 10:00 AM",
     "speed": "11-13 mph",
-    "Distance": "25-35 miles"
+    "Distance": "25-35 miles",
+    "whatsAppUrl": "https://chat.whatsapp.com/JJfo5ei1RkNLRJo69jPo7y?mode=hqrt1"
   },
   {
     "name": "EasyRiders",

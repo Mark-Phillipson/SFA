@@ -41,43 +41,84 @@
 </div>
 
 <div class="col-md-8">
-    <div style="background:#e9f7ef;border:1px solid #d4edda;padding:1em;border-radius:0.5em;margin-bottom:0.5rem;">
-        @if (nextDayLocalDate.HasValue && nextDayEvents.Any())
-        {
-            <h4>Next rides: @nextDayLocalDate.Value.ToString("yyyy-MM-dd ddd")</h4>
-            <ul class="list-unstyled">
-                @foreach (var ev in nextDayEvents)
-                {
-                    var displayLinks = GetDisplayLinks(ev);
-                    <li style="margin-bottom:0.75rem;">
-                        <strong>@ev.GroupName</strong> — @FormatEventDate(ev.Start) <br />
-                        <small style="white-space: pre-line;">@GetDisplayLocation(ev)</small>
-                        @if (displayLinks.Count > 0)
-                        {
-                            @foreach (var link in displayLinks)
-                            {
-                                <div><a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Text</a></div>
-                            }
-                        }
-                    </li>
-                }
-            </ul>
-        }
-        else
-        {
-            <div class="loading-wheel">
-                <div class="bike-wheel">
-                    <div class="spoke"></div>
-                    <div class="spoke spoke-2"></div>
-                    <div class="spoke spoke-3"></div>
-                    <div class="spoke spoke-4"></div>
+    <section class="home-next-rides card border-success-subtle shadow-sm mb-3" aria-label="Next club rides">
+        <div class="card-body p-3 p-md-4">
+            @if (nextDayLocalDate.HasValue && nextDayEvents.Any())
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h4 mb-0">Next rides</h2>
+                    <span class="badge text-bg-success">@nextDayLocalDate.Value.ToString("ddd d MMM yyyy")</span>
                 </div>
-
-                <span>Loading Next Event...</span>
-            </div>
-        }
-    </div>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var ev in nextDayEvents)
+                    {
+                        var displayLinks = GetDisplayLinks(ev);
+                        var whatsappUrl = GetWhatsAppUrl(ev.GroupName);
+                        <article class="home-ride-event">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="fw-bold">@ev.GroupName</span>
+                                <span class="text-body-secondary">· @FormatEventDate(ev.Start)</span>
+                            </div>
+                            @{
+                                var eventTitle = GetDisplayEventTitle(ev);
+                            }
+                            @if (!string.IsNullOrWhiteSpace(eventTitle))
+                            {
+                                <h3 class="h6 fw-semibold mb-1">@eventTitle</h3>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(ev.Location))
+                            {
+                                <p class="mb-2"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>@ev.Location</p>
+                            }
+                            @{
+                                var description = GetDisplayDescription(ev);
+                            }
+                            @if (!string.IsNullOrWhiteSpace(description))
+                            {
+                                <p class="small text-body-secondary mb-2 home-ride-description">@description</p>
+                            }
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var link in displayLinks)
+                                {
+                                    <a href="@link.Url" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-signpost-2 me-1" aria-hidden="true"></i>@link.Text
+                                    </a>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(whatsappUrl))
+                                {
+                                    <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+                                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>D/D+ WhatsApp
+                                    </a>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else if (isGroupEventsLoading)
+            {
+                <div class="d-flex align-items-center gap-2 text-body-secondary" role="status">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    <span>Loading next rides…</span>
+                </div>
+            }
+            else
+            {
+                <p class="text-body-secondary mb-0">No upcoming rides found for your followed groups.</p>
+            }
+        </div>
+    </section>
 </div>
+<style>
+    .home-ride-event + .home-ride-event {
+        border-top: 1px solid var(--bs-border-color);
+        padding-top: 1rem;
+    }
+    .home-ride-description {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+</style>
 
 <div class="row" style="margin-bottom:1em;">
     <div class="col-12 col-lg-9 col-xxl-8">
@@ -370,38 +411,54 @@ earliestUkDate).OrderBy(ev => ev.Start).ToList();
         }
     }
 
-    private string GetDisplayLocation(CalendarEvent ev)
+    private static string GetDisplayEventTitle(CalendarEvent ev)
     {
-        try
-        {
-            var parts = new List<string>();
-            if (!string.IsNullOrWhiteSpace(ev.Summary))
-            {
-                parts.Add(ev.Summary.Trim());
-            }
-            if (!string.IsNullOrWhiteSpace(ev.Location))
-            {
-                var location = ev.Location.Trim();
-                if (!parts.Any(p => p.Contains(location, StringComparison.OrdinalIgnoreCase)))
-                    parts.Add(location);
-            }
-            if (!string.IsNullOrWhiteSpace(ev.OriginalDescription))
-            {
-                foreach (var line in ev.OriginalDescription.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    if (IsUrlOnlyLine(line))
-                        continue;
-                    if (line.Equals("Route:", StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    if (!parts.Any(p => p.Contains(line, StringComparison.OrdinalIgnoreCase)))
-                        parts.Add(line);
-                }
-            }
+        var title = ev.Summary?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(title))
+            return string.Empty;
 
-            if (parts.Count > 0) return string.Join(Environment.NewLine, parts);
-        }
-        catch { }
-        return "(details not specified)";
+        // The group is already shown in the event header, so don't repeat it in the title.
+        if (title.StartsWith(ev.GroupName, StringComparison.OrdinalIgnoreCase))
+            title = title[ev.GroupName.Length..].TrimStart(' ', '-', '–', '—', ':');
+
+        return title.Equals(ev.GroupName, StringComparison.OrdinalIgnoreCase) ? string.Empty : title;
+    }
+
+    private static string GetDisplayDescription(CalendarEvent ev)
+    {
+        if (string.IsNullOrWhiteSpace(ev.OriginalDescription))
+            return string.Empty;
+
+        var title = GetDisplayEventTitle(ev);
+        var location = ev.Location?.Trim() ?? string.Empty;
+
+        var lines = ev.OriginalDescription
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"https?://\S+", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
+            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"^(Location|Route|WhatsApp)\s*:\s*$", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Where(line => !line.Equals(ev.Summary, StringComparison.OrdinalIgnoreCase))
+            .Where(line => !line.Equals(title, StringComparison.OrdinalIgnoreCase))
+            .Where(line => !line.Equals(location, StringComparison.OrdinalIgnoreCase))
+            .Where(line => !line.Equals(ev.GroupName, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+        return string.Join(Environment.NewLine, lines);
+    }
+
+    private static string GetWhatsAppUrl(string groupName)
+    {
+        if (groupName.Equals("D Group", StringComparison.OrdinalIgnoreCase) ||
+            groupName.Equals("D+ Group", StringComparison.OrdinalIgnoreCase))
+            return "https://chat.whatsapp.com/JJfo5ei1RkNLRJo69jPo7y?mode=hqrt1";
+
+        if (groupName.Equals("Midweekers", StringComparison.OrdinalIgnoreCase) ||
+            groupName.Equals("Midweekers (Multiple Groups)", StringComparison.OrdinalIgnoreCase))
+            return "https://chat.whatsapp.com/LerHpzKPNmj5DfbIpJRsPA?mode=hqrt1";
+
+        return string.Empty;
     }
 
     private static bool IsUrlOnlyLine(string line)
@@ -447,10 +504,23 @@ earliestUkDate).OrderBy(ev => ev.Start).ToList();
 
     private static string GetDisplayLinkText(CalendarEvent ev, string link)
     {
-        if (ev.LinkTitles.TryGetValue(link, out var title) && !string.IsNullOrWhiteSpace(title))
+        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri))
+            return "Open link";
+
+        if (uri.Host.Contains("ridewithgps.com", StringComparison.OrdinalIgnoreCase))
+            return "Route";
+
+        if (uri.Host.Contains("google.", StringComparison.OrdinalIgnoreCase) ||
+            uri.Host.Contains("goo.gl", StringComparison.OrdinalIgnoreCase))
+            return "Map";
+
+        if (uri.Host.Contains("whatsapp.com", StringComparison.OrdinalIgnoreCase))
+            return "WhatsApp";
+
+        if (ev.LinkTitles.TryGetValue(link, out var title) && !string.IsNullOrWhiteSpace(title) && title.Trim().Length <= 35)
             return title.Trim();
 
-        return Truncate(link, 60);
+        return "Open link";
     }
 
     private static string Truncate(string value, int maxLength)
