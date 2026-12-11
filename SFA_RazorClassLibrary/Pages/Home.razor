@@ -448,11 +448,18 @@ earliestUkDate).OrderBy(ev => ev.Start).ToList();
         return string.Join(Environment.NewLine, lines);
     }
 
-    private static string GetWhatsAppUrl(string groupName) =>
-        groupName.Equals("D Group", StringComparison.OrdinalIgnoreCase) ||
-        groupName.Equals("D+ Group", StringComparison.OrdinalIgnoreCase)
-            ? "https://chat.whatsapp.com/JJfo5ei1RkNLRJo69jPo7y?mode=hqrt1"
-            : string.Empty;
+    private static string GetWhatsAppUrl(string groupName)
+    {
+        if (groupName.Equals("D Group", StringComparison.OrdinalIgnoreCase) ||
+            groupName.Equals("D+ Group", StringComparison.OrdinalIgnoreCase))
+            return "https://chat.whatsapp.com/JJfo5ei1RkNLRJo69jPo7y?mode=hqrt1";
+
+        if (groupName.Equals("Midweekers", StringComparison.OrdinalIgnoreCase) ||
+            groupName.Equals("Midweekers (Multiple Groups)", StringComparison.OrdinalIgnoreCase))
+            return "https://chat.whatsapp.com/LerHpzKPNmj5DfbIpJRsPA?mode=hqrt1";
+
+        return string.Empty;
+    }
 
     private static bool IsUrlOnlyLine(string line)
     {
