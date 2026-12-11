@@ -10,5 +10,6 @@ namespace SFA_RazorClassLibrary.Models
         public string MeetingTime { get; set; } = string.Empty;
         public string Speed { get; set; } = string.Empty;
         public string Distance { get; set; } = string.Empty;
+        public string WhatsAppUrl { get; set; } = string.Empty;
     }
 }
