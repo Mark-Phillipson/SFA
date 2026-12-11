@@ -1,259 +1,290 @@
 @using SFA_RazorClassLibrary.Services
 @using Microsoft.AspNetCore.Components
 
-<div
-    style="background: #f8f9fa; border-radius: 1em; box-shadow: 0 1px 4px rgba(0,0,0,0.04); padding: 1.2em; min-width: 280px; display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 0.5em;">
-    <label style="display: flex; align-items: center; gap: 1em; font-size: 1.3em; width:100%;">
-        @if (ShowCheckbox)
-        {
-            <input type="checkbox" checked="@IsSelected" @onchange="OnCheckboxChanged"
-                   style="width: 2.2em; height: 2.2em; accent-color: #007bff;" />
-        }
-        <span style="font-weight: bold;">@Name</span>
-    </label>
-    <span style="margin: 0.5em 0 1em 0; font-size: 1.1em; color: #333; width:100%;">@Description</span>
-
-    <div style="display:grid; gap:0.4em; margin-bottom: 1em; width:100%; font-size:0.98em; color:#222;">
-        @if (!string.IsNullOrWhiteSpace(MeetingPlace))
-        {
-            <div><strong>Meet:</strong> @MeetingPlace</div>
-        }
-        @if (!string.IsNullOrWhiteSpace(MeetingTime))
-        {
-            <div><strong>Time:</strong> @MeetingTime</div>
-        }
-        @if (!string.IsNullOrWhiteSpace(Speed))
-        {
-            <div><strong>Speed:</strong> @Speed</div>
-        }
-        @if (!string.IsNullOrWhiteSpace(Distance))
-        {
-            <div><strong>Distance:</strong> @Distance</div>
-        }
-    </div>
-
-    <div style="display: flex; flex-wrap: wrap; gap: 1em; margin-bottom:0.6em; width:100%;">
-        <a href="@InfoUrl" target="_blank" class="btn btn-info btn-lg"
-           style="font-size: 1.1em; padding: 0.6em 1.2em; border-radius: 0.7em;">@Name Info</a>
-        @if (!string.IsNullOrWhiteSpace(CalendarUrl))
-        {
-            <a href="@CalendarUrl" target="_blank" class="btn btn-success btn-lg"
-               style="font-size: 1.1em; padding: 0.6em 1.2em; border-radius: 0.7em;">@Name Calendar</a>
-        }
-    </div>
-
-    @if (IsLoading)
-    {
-        <div class="loading-wheel">
-            <div class="bike-wheel">
-                <div class="spoke"></div>
-                <div class="spoke spoke-2"></div>
-                <div class="spoke spoke-3"></div>
-                <div class="spoke spoke-4"></div>
-            </div>
-
-            <span>Loading Next Event...</span>
-        </div>
-    }
-    else if (Events != null && Events.Any())
-    {
-        <div style="margin:0.4em 0 0.8em 0;width:100%;">
-            <strong style="font-size:0.95em;">Upcoming:</strong>
-            <div style="margin-top:0.4em;display:flex;flex-direction:column;gap:0.4em;">
-                @foreach (var ev in Events.Take(3))
+<article class="group-event-card card border-0 shadow-sm h-100">
+    <div class="card-body p-3 p-md-4">
+        <div class="d-flex align-items-start gap-3 mb-3">
+            @if (ShowCheckbox)
+            {
+                <input type="checkbox" class="form-check-input group-event-card-checkbox"
+                       checked="@IsSelected" @onchange="OnCheckboxChanged"
+                       aria-label="Follow @Name" />
+            }
+            <div class="flex-grow-1 min-w-0">
+                <h3 class="h5 fw-bold mb-1">@Name</h3>
+                @if (!string.IsNullOrWhiteSpace(Description))
                 {
-                    var displayLinks = GetDisplayLinks(ev);
-                    <div style="font-size:0.95em;color:#222;">
-                        <div><strong>@FormatEventDate(ev.Start)</strong> @ev.Start.ToLocalTime().ToString("HH:mm")</div>
-                        <div style="color:#444; white-space: pre-line;">@GetDisplayLocation(ev)</div>
-                        @if (displayLinks.Count > 0)
-                        {
-                            @foreach (var link in displayLinks)
-                            {
-                                <div style="margin-top:0.2em;font-size:0.85em;color:#007bff;"><a href="@link.Url"
-                                                                                                     target="_blank" rel="noopener noreferrer">@link.Text</a></div>
-                            }
-                        }
-                    </div>
+                    <p class="text-body-secondary mb-0">@Description</p>
                 }
             </div>
         </div>
-    }
-    else
-    {
-        if (!string.IsNullOrWhiteSpace(Diagnostics))
-        {
-            <div style="font-size:0.95em;color:#666;margin-bottom:0.6em;">@Diagnostics</div>
-        }
-        else
-        {
-            <div style="font-size:0.95em;color:#666;margin-bottom:0.6em;">No upcoming Wednesday or Saturday rides found.</div>
-        }
+
+        <dl class="group-event-facts mb-3">
+            @if (!string.IsNullOrWhiteSpace(MeetingPlace))
+            {
+                <div><dt>Usual meeting place</dt><dd>@MeetingPlace</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(MeetingTime))
+            {
+                <div><dt>Usual meeting time</dt><dd>@MeetingTime</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Speed))
+            {
+                <div><dt>Speed</dt><dd>@Speed</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Distance))
+            {
+                <div><dt>Distance</dt><dd>@Distance</dd></div>
+            }
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @if (!string.IsNullOrWhiteSpace(InfoUrl))
+            {
+                <a href="@InfoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Group information
+                </a>
+            }
+            @if (!string.IsNullOrWhiteSpace(CalendarUrl))
+            {
+                <a href="@CalendarUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Google Calendar
+                </a>
+            }
+        </div>
+
+        <section class="group-upcoming" aria-label="Upcoming events for @Name">
+            <h4 class="h6 fw-bold mb-2">Next ride</h4>
+            @if (IsLoading)
+            {
+                <div class="d-flex align-items-center gap-2 text-body-secondary py-2" role="status">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    <span>Loading next ride…</span>
+                </div>
+            }
+            else if (Events != null && Events.Any())
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var ev in Events.Take(3))
+                    {
+                        var links = GetDisplayLinks(ev);
+                        var whatsappLinks = links.Where(IsWhatsAppLink).ToList();
+                        var routeLinks = links.Where(link => !IsWhatsAppLink(link)).ToList();
+                        <article class="group-upcoming-event">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="badge text-bg-primary">@FormatEventDate(ev.Start)</span>
+                                <span class="fw-semibold">@FormatEventTime(ev.Start)</span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(ev.Summary))
+                            {
+                                <h5 class="h6 fw-bold mb-1">@ev.Summary</h5>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(ev.Location))
+                            {
+                                <div class="d-flex align-items-start gap-2 mb-2">
+                                    <i class="bi bi-geo-alt-fill text-body-secondary mt-1" aria-hidden="true"></i>
+                                    <span>@ev.Location</span>
+                                </div>
+                            }
+                            @{
+                                var details = GetDisplayDescription(ev);
+                            }
+                            @if (!string.IsNullOrWhiteSpace(details))
+                            {
+                                <div class="d-flex align-items-start gap-2 mb-2">
+                                    <i class="bi bi-card-text text-body-secondary mt-1" aria-hidden="true"></i>
+                                    <p class="mb-0 event-description">@details</p>
+                                </div>
+                            }
+
+                            @if (routeLinks.Count > 0 || whatsappLinks.Count > 0)
+                            {
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    @foreach (var link in routeLinks)
+                                    {
+                                        <a href="@link.Url" target="_blank" rel="noopener noreferrer"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-signpost-2 me-1" aria-hidden="true"></i>@link.Text
+                                        </a>
+                                    }
+                                    @foreach (var link in whatsappLinks)
+                                    {
+                                        <a href="@link.Url" target="_blank" rel="noopener noreferrer"
+                                           class="btn btn-success btn-sm">
+                                            <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="small text-body-secondary mb-0">
+                    @(string.IsNullOrWhiteSpace(Diagnostics) ? "No upcoming Wednesday or Saturday rides found." : Diagnostics)
+                </p>
+            }
+        </section>
+    </div>
+</article>
+
+<style>
+    .group-event-card {
+        min-width: 280px;
+        border-radius: 1rem;
+        background: var(--bs-body-bg, #fff);
     }
 
-</div>
+    .group-event-card-checkbox {
+        width: 1.35rem;
+        height: 1.35rem;
+        flex: 0 0 auto;
+        margin-top: .2rem;
+        cursor: pointer;
+    }
+
+    .group-event-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        gap: .65rem 1rem;
+    }
+
+    .group-event-facts div {
+        min-width: 0;
+    }
+
+    .group-event-facts dt {
+        color: var(--bs-secondary-color, #6c757d);
+        font-size: .78rem;
+        font-weight: 600;
+        margin-bottom: .1rem;
+    }
+
+    .group-event-facts dd {
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .group-upcoming {
+        border-top: 1px solid var(--bs-border-color, #dee2e6);
+        padding-top: .9rem;
+    }
+
+    .group-upcoming-event + .group-upcoming-event {
+        border-top: 1px solid var(--bs-border-color, #dee2e6);
+        padding-top: .9rem;
+    }
+
+    .event-description {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+</style>
 
 @code {
-    [Parameter]
-    public string Name { get; set; } = string.Empty;
-
-    [Parameter]
-    public string Description { get; set; } = string.Empty;
-
-    [Parameter]
-    public string InfoUrl { get; set; } = string.Empty;
-
-    [Parameter]
-    public string CalendarUrl { get; set; } = string.Empty;
-
-    [Parameter]
-    public string MeetingPlace { get; set; } = string.Empty;
-
-    [Parameter]
-    public string MeetingTime { get; set; } = string.Empty;
-
-    [Parameter]
-    public string Speed { get; set; } = string.Empty;
-
-    [Parameter]
-    public string Distance { get; set; } = string.Empty;
-
-    [Parameter]
-    public List<CalendarEvent>? Events { get; set; }
-
-    [Parameter]
-    public bool IsSelected { get; set; }
-
-    [Parameter]
-    public bool ShowCheckbox { get; set; } = false;
-
-    [Parameter]
-    public EventCallback<bool> OnSelectionChanged { get; set; }
-
-    [Parameter]
-    public string? Diagnostics { get; set; }
-
-    [Parameter]
-    public bool IsLoading { get; set; } = false;
+    [Parameter] public string Name { get; set; } = string.Empty;
+    [Parameter] public string Description { get; set; } = string.Empty;
+    [Parameter] public string InfoUrl { get; set; } = string.Empty;
+    [Parameter] public string CalendarUrl { get; set; } = string.Empty;
+    [Parameter] public string MeetingPlace { get; set; } = string.Empty;
+    [Parameter] public string MeetingTime { get; set; } = string.Empty;
+    [Parameter] public string Speed { get; set; } = string.Empty;
+    [Parameter] public string Distance { get; set; } = string.Empty;
+    [Parameter] public List<CalendarEvent>? Events { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public bool ShowCheckbox { get; set; }
+    [Parameter] public EventCallback<bool> OnSelectionChanged { get; set; }
+    [Parameter] public string? Diagnostics { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
 
     private async Task OnCheckboxChanged(ChangeEventArgs e)
     {
-        bool isChecked = false;
-        if (e.Value is bool b) isChecked = b;
-        else if (e.Value is string s && bool.TryParse(s, out var p)) isChecked = p;
+        var isChecked = e.Value is bool value && value;
+        if (e.Value is string text && bool.TryParse(text, out var parsed))
+            isChecked = parsed;
+
         IsSelected = isChecked;
         if (OnSelectionChanged.HasDelegate)
-        {
             await OnSelectionChanged.InvokeAsync(isChecked);
-        }
     }
 
-    private string FormatEventDate(DateTime utc)
+    private static TimeZoneInfo GetUkTimeZone()
     {
         try
         {
-            TimeZoneInfo ukZone;
-            if (OperatingSystem.IsWindows())
-                ukZone = TimeZoneInfo.FindSystemTimeZoneById("GMT Standard Time");
-            else
-                ukZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
-            var local = TimeZoneInfo.ConvertTimeFromUtc(utc.ToUniversalTime(), ukZone);
-            return local.ToString("yyyy-MM-dd ddd");
+            return TimeZoneInfo.FindSystemTimeZoneById(
+                OperatingSystem.IsWindows() ? "GMT Standard Time" : "Europe/London");
         }
         catch
         {
-            return utc.ToLocalTime().ToString("yyyy-MM-dd ddd");
+            return TimeZoneInfo.Utc;
         }
     }
 
-    private string GetDisplayLocation(CalendarEvent ev)
+    private static DateTime ToUkTime(DateTime value)
     {
-        try
-        {
-            var parts = new List<string>();
-            if (!string.IsNullOrWhiteSpace(ev.Summary))
-            {
-                parts.Add(ev.Summary.Trim());
-            }
-            if (!string.IsNullOrWhiteSpace(ev.Location))
-            {
-                var location = ev.Location.Trim();
-                if (!parts.Any(p => p.Contains(location, StringComparison.OrdinalIgnoreCase)))
-                    parts.Add(location);
-            }
-            if (!string.IsNullOrWhiteSpace(ev.OriginalDescription))
-            {
-                foreach (var line in ev.OriginalDescription.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    if (IsUrlOnlyLine(line))
-                        continue;
-                    if (line.Equals("Route:", StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    if (!parts.Any(p => p.Contains(line, StringComparison.OrdinalIgnoreCase)))
-                        parts.Add(line);
-                }
-            }
-
-            if (parts.Count > 0) return string.Join(Environment.NewLine, parts);
-        }
-        catch { }
-        return "(details not specified)";
+        var utc = value.Kind == DateTimeKind.Utc ? value : value.ToUniversalTime();
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, GetUkTimeZone());
     }
 
-    private static bool IsUrlOnlyLine(string line)
-    {
-        if (!Uri.TryCreate(line.Trim(), UriKind.Absolute, out var uri))
-            return false;
+    private static string FormatEventDate(DateTime value) =>
+        ToUkTime(value).ToString("ddd d MMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-GB"));
 
-        return uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps;
+    private static string FormatEventTime(DateTime value) =>
+        ToUkTime(value).ToString("HH:mm", System.Globalization.CultureInfo.GetCultureInfo("en-GB"));
+
+    private static string GetDisplayDescription(CalendarEvent ev)
+    {
+        if (string.IsNullOrWhiteSpace(ev.OriginalDescription))
+            return string.Empty;
+
+        var lines = ev.OriginalDescription
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"https?://\S+", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
+            .Where(line => !string.IsNullOrWhiteSpace(line) &&
+                          !line.Equals("Route:", StringComparison.OrdinalIgnoreCase) &&
+                          !line.Equals("WhatsApp:", StringComparison.OrdinalIgnoreCase));
+
+        return string.Join(Environment.NewLine, lines);
     }
 
     private sealed record DisplayLink(string Url, string Text);
 
     private static List<DisplayLink> GetDisplayLinks(CalendarEvent ev)
     {
-        var links = new List<string>();
-
-        foreach (var link in ev.RouteLinks ?? Enumerable.Empty<string>())
+        var links = new List<DisplayLink>();
+        foreach (var rawLink in ev.RouteLinks ?? Enumerable.Empty<string>())
         {
-            if (string.IsNullOrWhiteSpace(link))
+            if (string.IsNullOrWhiteSpace(rawLink) ||
+                !Uri.TryCreate(rawLink.Trim(), UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
                 continue;
 
-            var trimmed = link.Trim();
-            if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
+            var url = uri.AbsoluteUri;
+            if (links.Any(link => link.Url.Equals(url, StringComparison.OrdinalIgnoreCase)))
                 continue;
 
-            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-                continue;
-
-            if (!links.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
-                links.Add(trimmed);
+            var title = ev.LinkTitles.TryGetValue(rawLink, out var linkTitle) &&
+                        !string.IsNullOrWhiteSpace(linkTitle)
+                ? linkTitle.Trim()
+                : IsWhatsAppLink(new DisplayLink(url, string.Empty)) ? "WhatsApp" : "Route";
+            links.Add(new DisplayLink(url, title));
         }
 
-        var display = new List<DisplayLink>();
-
-        foreach (var link in links)
-        {
-            var text = GetDisplayLinkText(ev, link);
-            display.Add(new DisplayLink(link, text));
-        }
-
-        return display;
+        return links;
     }
 
-    private static string GetDisplayLinkText(CalendarEvent ev, string link)
+    private static bool IsWhatsAppLink(DisplayLink link)
     {
-        if (ev.LinkTitles.TryGetValue(link, out var title) && !string.IsNullOrWhiteSpace(title))
-            return title.Trim();
+        if (!Uri.TryCreate(link.Url, UriKind.Absolute, out var uri))
+            return false;
 
-        return Truncate(link, 60);
-    }
-
-    private static string Truncate(string value, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Length <= maxLength)
-            return value;
-
-        return $"{value[..(maxLength - 3)]}...";
+        var host = uri.Host.ToLowerInvariant();
+        return host == "wa.me" || host.EndsWith(".whatsapp.com", StringComparison.Ordinal) ||
+               host == "whatsapp.com";
     }
 }
