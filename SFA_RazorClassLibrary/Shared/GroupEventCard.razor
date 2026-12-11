@@ -82,9 +82,12 @@
                                 <span class="fw-semibold">@FormatEventTime(ev.Start)</span>
                             </div>
 
-                            @if (!string.IsNullOrWhiteSpace(ev.Summary))
+                            @{
+                                var eventTitle = GetDisplayEventTitle(ev);
+                            }
+                            @if (!string.IsNullOrWhiteSpace(eventTitle))
                             {
-                                <h5 class="h6 fw-bold mb-1">@ev.Summary</h5>
+                                <h5 class="h6 fw-bold mb-1">@eventTitle</h5>
                             }
                             @if (!string.IsNullOrWhiteSpace(ev.Location))
                             {
@@ -243,18 +246,41 @@
     private static string FormatEventTime(DateTime value) =>
         ToUkTime(value).ToString("HH:mm", System.Globalization.CultureInfo.GetCultureInfo("en-GB"));
 
+    private static string GetDisplayEventTitle(CalendarEvent ev)
+    {
+        var title = ev.Summary?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(title))
+            return string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(ev.GroupName) &&
+            title.StartsWith(ev.GroupName, StringComparison.OrdinalIgnoreCase))
+        {
+            title = title[ev.GroupName.Length..].TrimStart(' ', '-', '–', '—', ':');
+        }
+
+        return title.Equals(ev.GroupName, StringComparison.OrdinalIgnoreCase) ? string.Empty : title;
+    }
+
     private static string GetDisplayDescription(CalendarEvent ev)
     {
         if (string.IsNullOrWhiteSpace(ev.OriginalDescription))
             return string.Empty;
 
+        var title = GetDisplayEventTitle(ev);
+        var location = ev.Location?.Trim() ?? string.Empty;
+
         var lines = ev.OriginalDescription
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"https?://\S+", string.Empty,
+            .Split('\\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"https?://\\S+", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
-            .Where(line => !string.IsNullOrWhiteSpace(line) &&
-                          !line.Equals("Route:", StringComparison.OrdinalIgnoreCase) &&
-                          !line.Equals("WhatsApp:", StringComparison.OrdinalIgnoreCase));
+            .Select(line => System.Text.RegularExpressions.Regex.Replace(line, @"^(Location|Route|WhatsApp)\\s*:\\s*$", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim())
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Where(line => !line.Equals(ev.Summary, StringComparison.OrdinalIgnoreCase))
+            .Where(line => !line.Equals(title, StringComparison.OrdinalIgnoreCase))
+            .Where(line => !line.Equals(location, StringComparison.OrdinalIgnoreCase))
+            .Where(line => !line.Equals(ev.GroupName, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
         return string.Join(Environment.NewLine, lines);
     }
@@ -275,14 +301,27 @@
             if (links.Any(link => link.Url.Equals(url, StringComparison.OrdinalIgnoreCase)))
                 continue;
 
-            var title = ev.LinkTitles.TryGetValue(rawLink, out var linkTitle) &&
-                        !string.IsNullOrWhiteSpace(linkTitle)
-                ? linkTitle.Trim()
-                : IsWhatsAppLink(new DisplayLink(url, string.Empty)) ? "WhatsApp" : "Route";
+            var title = GetDisplayLinkText(uri);
             links.Add(new DisplayLink(url, title));
         }
 
         return links;
+    }
+
+    private static string GetDisplayLinkText(Uri uri)
+    {
+        var host = uri.Host.ToLowerInvariant();
+        if (host == "wa.me" || host == "whatsapp.com" ||
+            host.EndsWith(".whatsapp.com", StringComparison.Ordinal))
+            return "WhatsApp";
+
+        if (host.Contains("ridewithgps.com", StringComparison.Ordinal))
+            return "Route";
+
+        if (host.Contains("google.", StringComparison.Ordinal) || host.Contains("goo.gl", StringComparison.Ordinal))
+            return "Map";
+
+        return "Open link";
     }
 
     private static bool IsWhatsAppLink(DisplayLink link)
