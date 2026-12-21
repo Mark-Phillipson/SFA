@@ -346,8 +346,6 @@ else
             isChecked = false;
         selectedGroups[groupName] = isChecked;
         await SavePreferences();
-        // Refresh upcoming events when preferences change
-        await RefreshUpcomingEventsAsync();
     }
 
     private bool IsSelected(string groupName)
@@ -365,39 +363,6 @@ else
         else if (value == null)
             isChecked = false;
         selectedGroups[groupName] = isChecked;
-    }
-
-    // Upcoming events
-    private List<SFA_RazorClassLibrary.Services.CalendarEvent> upcomingEvents = new();
-    private bool isEventsLoading = false;
-
-    private async Task RefreshUpcomingEventsAsync()
-    {
-        try
-        {
-            isEventsLoading = true;
-            StateHasChanged();
-
-            var selected = groups.Where(g => selectedGroups.ContainsKey(g.Name) && selectedGroups[g.Name] &&
-!string.IsNullOrWhiteSpace(g.CalendarUrl))
-                                 .Select(g => (g.Name, g.CalendarUrl));
-            if (!selected.Any())
-            {
-                upcomingEvents = new List<SFA_RazorClassLibrary.Services.CalendarEvent>();
-                return;
-            }
-
-            upcomingEvents = await CalendarFeed.GetUpcomingWedSatForGroupsAsync(selected);
-        }
-        catch
-        {
-            upcomingEvents = new List<SFA_RazorClassLibrary.Services.CalendarEvent>();
-        }
-        finally
-        {
-            isEventsLoading = false;
-            await InvokeAsync(StateHasChanged);
-        }
     }
 
     private Dictionary<string, List<SFA_RazorClassLibrary.Services.CalendarEvent>> groupUpcomingEvents = new();
