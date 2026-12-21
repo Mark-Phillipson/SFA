@@ -87,7 +87,7 @@
                                 @if (!string.IsNullOrWhiteSpace(whatsappUrl))
                                 {
                                     <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
-                                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>D/D+ WhatsApp
+                                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>@GetWhatsAppButtonText(ev.GroupName)
                                     </a>
                                 }
                             </div>
@@ -446,6 +446,15 @@ earliestUkDate).OrderBy(ev => ev.Start).ToList();
             .Distinct(StringComparer.OrdinalIgnoreCase);
 
         return string.Join(Environment.NewLine, lines);
+    }
+
+    private static string GetWhatsAppButtonText(string groupName)
+    {
+        if (groupName.Equals("Midweekers", StringComparison.OrdinalIgnoreCase) ||
+            groupName.Equals("Midweekers (Multiple Groups)", StringComparison.OrdinalIgnoreCase))
+            return "Midweekers WhatsApp group";
+
+        return "D/D+ WhatsApp";
     }
 
     private static string GetWhatsAppUrl(string groupName)
