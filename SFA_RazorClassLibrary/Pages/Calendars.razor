@@ -72,8 +72,6 @@
     private List<GroupData> groups = new();
     private bool isMobile = false;
     private string calendarView = "MONTH";
-    // Removed unused isLoading field (was causing CS0414 warning)
-    private bool isCalendarsLoading = true;
     private bool isOnline = true;
     private bool showCalendarInstructions = true;
 
@@ -87,7 +85,6 @@
         // Only load calendars if online
         if (!isOnline)
         {
-            isCalendarsLoading = false;
             return;
         }
         
@@ -121,13 +118,6 @@ Dictionary<string, bool>();
 
         showCalendarInstructions = true;
 
-        // Show loading message for 7 seconds
-        await Task.Run(async () =>
-        {
-            await Task.Delay(7000);
-            isCalendarsLoading = false;
-            await InvokeAsync(StateHasChanged);
-        });
     }
     
     private void OnNetworkStatusChanged(object? sender, bool online)
