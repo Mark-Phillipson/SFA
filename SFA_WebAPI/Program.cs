@@ -54,8 +54,15 @@ app.UseHttpsRedirection();
 // Persist each distinct IP address observed by the API once.
 app.Use(async (context, next) =>
 {
-    var visitorLog = context.RequestServices.GetRequiredService<SFA_WebAPI.Services.UniqueVisitorLogService>();
-    await visitorLog.RecordAsync(context.Connection.RemoteIpAddress?.ToString(), context.RequestAborted);
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/api") &&
+        !path.StartsWithSegments("/api/admin") &&
+        !path.StartsWithSegments("/swagger"))
+    {
+        var visitorLog = context.RequestServices.GetRequiredService<SFA_WebAPI.Services.UniqueVisitorLogService>();
+        await visitorLog.RecordAsync(context.Connection.RemoteIpAddress?.ToString(), context.RequestAborted);
+    }
+
     await next();
 });
 
