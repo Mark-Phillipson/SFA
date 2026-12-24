@@ -388,6 +388,8 @@ else
     {
         ApiKey = string.Empty;
         IsAdminKeyValid = false;
+        ChatbotLog = string.Empty;
+        UniqueVisitorCount = 0;
         KeyStatusMessage = "Admin API key cleared.";
         CurrentView = AdminView.None;
         await JS.InvokeVoidAsync("localStorage.removeItem", "adminApiKey");
@@ -420,6 +422,8 @@ else
             {
                 IsAdminKeyValid = false;
                 CurrentView = AdminView.None;
+                ChatbotLog = string.Empty;
+                UniqueVisitorCount = 0;
                 KeyStatusMessage = "Admin key is invalid.";
             }
         }
