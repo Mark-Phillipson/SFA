@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 
 namespace SFA_WebAPI.Services;
@@ -18,8 +19,13 @@ public sealed class UniqueVisitorLogService
 
     public async Task RecordAsync(string? ipAddress, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(ipAddress) || ipAddress is "::1" or "127.0.0.1")
+        if (!IPAddress.TryParse(ipAddress, out var parsedAddress) || IPAddress.IsLoopback(parsedAddress))
             return;
+
+        if (parsedAddress.IsIPv4MappedToIPv6)
+            parsedAddress = parsedAddress.MapToIPv4();
+
+        var normalizedAddress = parsedAddress.ToString();
 
         await _lock.WaitAsync(cancellationToken);
         try
@@ -32,10 +38,11 @@ public sealed class UniqueVisitorLogService
                     : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             }
 
-            if (_knownAddresses.Add(ipAddress))
+            if (!_knownAddresses.Contains(normalizedAddress))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_logPath)!);
-                await File.AppendAllTextAsync(_logPath, ipAddress + Environment.NewLine, Encoding.UTF8, cancellationToken);
+                await File.AppendAllTextAsync(_logPath, normalizedAddress + Environment.NewLine, Encoding.UTF8, cancellationToken);
+                _knownAddresses.Add(normalizedAddress);
             }
         }
         finally
