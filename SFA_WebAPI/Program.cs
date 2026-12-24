@@ -31,6 +31,7 @@ builder.Services.AddHttpClient();
 // Register HttpClient for OpenAI bot service with webpage fetching
 builder.Services.AddHttpClient<SFA_WebAPI.Services.OpenAIBotService>();
 builder.Services.AddSingleton<SFA_WebAPI.Services.IBotQuestionLogService, SFA_WebAPI.Services.TextFileBotQuestionLogService>();
+builder.Services.AddSingleton<SFA_WebAPI.Services.UniqueVisitorLogService>();
 // Register StartPoint repository (JSON file backed)
 builder.Services.AddSingleton<SFA_WebAPI.Services.IStartPointRepository, SFA_WebAPI.Services.StartPointRepository>();
 builder.Services.AddSingleton<SFA_WebAPI.Services.ILinksCatalogService, SFA_WebAPI.Services.LinksCatalogService>();
@@ -49,6 +50,21 @@ if (app.Environment.IsDevelopment())
 app.UseCors();
 
 app.UseHttpsRedirection();
+
+// Persist each distinct IP address observed by the API once.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/api") &&
+        !path.StartsWithSegments("/api/admin") &&
+        !path.StartsWithSegments("/swagger"))
+    {
+        var visitorLog = context.RequestServices.GetRequiredService<SFA_WebAPI.Services.UniqueVisitorLogService>();
+        await visitorLog.RecordAsync(context.Connection.RemoteIpAddress?.ToString(), context.RequestAborted);
+    }
+
+    await next();
+});
 
 app.UseAuthorization();
 

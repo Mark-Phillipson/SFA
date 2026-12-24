@@ -42,6 +42,10 @@
                     @onclick="ShowLinksView">
                 Links Editor
             </button>
+            <button class="btn @(CurrentView == AdminView.BotLogs ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="ShowBotLogsView">
+                Chatbot Logs
+            </button>
             <button class="btn btn-outline-secondary" @onclick="HideEditors">Hide Editors</button>
         </div>
 
@@ -62,6 +66,22 @@
 else
 {
     <div class="alert alert-secondary">Enter a valid admin API key to unlock admin editor toggles.</div>
+}
+
+@if (CurrentView == AdminView.BotLogs)
+{
+    <section class="card p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="mb-0">Chatbot and visitor logs</h5>
+            <button class="btn btn-outline-secondary" @onclick="RefreshBotLogs" disabled="@IsLoadingBotLogs">
+                @(IsLoadingBotLogs ? "Loading..." : "↻ Refresh")
+            </button>
+        </div>
+        <p class="mb-2"><strong>Unique IP addresses:</strong> @UniqueVisitorCount</p>
+        <label for="chatbotLog" class="form-label">Chatbot question and answer log</label>
+        <textarea id="chatbotLog" class="form-control font-monospace" rows="16" readonly>@ChatbotLog</textarea>
+        <small class="text-muted mt-2">The visitor count is the number of distinct IP addresses recorded by the API since this log was introduced.</small>
+    </section>
 }
 
 @if (CurrentView == AdminView.StartPoints)
@@ -291,7 +311,8 @@ else
     {
         None,
         StartPoints,
-        Links
+        Links,
+        BotLogs
     }
 
     private List<SFA_RazorClassLibrary.Models.StartPoint>? StartPoints;
@@ -319,6 +340,9 @@ else
     private DateTimeOffset? LinksLastRefreshedAt;
     private ElementReference editingLinkDescriptionRef;
     private bool focusLinkDescriptionOnNextRender;
+    private string ChatbotLog = string.Empty;
+    private int UniqueVisitorCount;
+    private bool IsLoadingBotLogs;
 
     [Inject]
     private NavigationManager NavigationManager { get; set; } = default!;
@@ -364,6 +388,8 @@ else
     {
         ApiKey = string.Empty;
         IsAdminKeyValid = false;
+        ChatbotLog = string.Empty;
+        UniqueVisitorCount = 0;
         KeyStatusMessage = "Admin API key cleared.";
         CurrentView = AdminView.None;
         await JS.InvokeVoidAsync("localStorage.removeItem", "adminApiKey");
@@ -396,6 +422,8 @@ else
             {
                 IsAdminKeyValid = false;
                 CurrentView = AdminView.None;
+                ChatbotLog = string.Empty;
+                UniqueVisitorCount = 0;
                 KeyStatusMessage = "Admin key is invalid.";
             }
         }
@@ -431,7 +459,57 @@ else
     private Task HideEditors()
     {
         CurrentView = AdminView.None;
+        ChatbotLog = string.Empty;
         return Task.CompletedTask;
+    }
+
+    private async Task ShowBotLogsView()
+    {
+        if (!IsAdminKeyValid) return;
+        CurrentView = AdminView.BotLogs;
+        await RefreshBotLogs();
+    }
+
+    private async Task RefreshBotLogs()
+    {
+        if (!IsAdminKeyValid || string.IsNullOrWhiteSpace(ApiKey)) return;
+
+        IsLoadingBotLogs = true;
+        ErrorMessage = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "api/admin/logs/chatbot");
+            request.Headers.Add("X-API-KEY", ApiKey);
+            using var response = await BotApi.Client.SendAsync(request);
+            if (response.IsSuccessStatusCode)
+                ChatbotLog = await response.Content.ReadAsStringAsync();
+            else
+                ErrorMessage = $"Unable to load chatbot log: {(int)response.StatusCode} {response.ReasonPhrase}";
+
+            using var visitorsRequest = new HttpRequestMessage(HttpMethod.Get, "api/admin/logs/visitors");
+            visitorsRequest.Headers.Add("X-API-KEY", ApiKey);
+            using var visitorsResponse = await BotApi.Client.SendAsync(visitorsRequest);
+            if (visitorsResponse.IsSuccessStatusCode)
+            {
+                var result = await visitorsResponse.Content.ReadFromJsonAsync<UniqueVisitorResult>();
+                UniqueVisitorCount = result?.UniqueIpAddresses ?? 0;
+            }
+            else
+                ErrorMessage ??= $"Unable to load visitor count: {(int)visitorsResponse.StatusCode} {visitorsResponse.ReasonPhrase}";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading logs: {ex.Message}";
+        }
+        finally
+        {
+            IsLoadingBotLogs = false;
+        }
+    }
+
+    private sealed class UniqueVisitorResult
+    {
+        public int UniqueIpAddresses { get; set; }
     }
 
     private async Task RefreshStartPoints()
